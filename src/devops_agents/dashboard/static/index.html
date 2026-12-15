@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Azure DevOps AI agents: results dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="page-head">
+    <div>
+      <h1 id="title">Azure DevOps AI agents</h1>
+      <p class="subtitle">Results from three read-only agents: Terraform plan review, AKS troubleshooting and Azure cost reports.</p>
+    </div>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <p class="banner" id="demo-banner" hidden>
+    <strong>Demo data.</strong>
+    Every number here comes from the real agents and their deterministic checks, run in demo
+    mode on generated inputs built from the bundled samples. Run the agents with
+    <code>--json-output</code> and build this page with <code>devops-agents dashboard</code>
+    to chart your own.
+  </p>
+
+  <main>
+    <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+    <section class="panel" id="terraform" aria-labelledby="terraform-h">
+      <h2 id="terraform-h">Terraform plan reviews</h2>
+      <p class="lede" id="terraform-lede"></p>
+      <div class="grid two">
+        <figure class="chart-card">
+          <figcaption>Findings per pull request, by severity</figcaption>
+          <div class="chart" id="chart-findings"></div>
+        </figure>
+        <figure class="chart-card">
+          <figcaption>Most frequent checks across all reviews</figcaption>
+          <div class="chart" id="chart-rules"></div>
+        </figure>
+      </div>
+      <h3>Recent reviews</h3>
+      <div class="table-wrap" id="table-reviews"></div>
+    </section>
+
+    <section class="panel" id="cost" aria-labelledby="cost-h">
+      <h2 id="cost-h">Azure cost</h2>
+      <p class="lede" id="cost-lede"></p>
+      <div class="grid two">
+        <figure class="chart-card">
+          <figcaption>Spend in the last 7 days, per weekly report</figcaption>
+          <div class="chart" id="chart-weekly"></div>
+        </figure>
+        <figure class="chart-card">
+          <figcaption>Idle resources: estimated saving per month, per weekly report</figcaption>
+          <div class="chart" id="chart-idle"></div>
+        </figure>
+      </div>
+      <figure class="chart-card wide">
+        <figcaption id="daily-caption">Daily spend by service, latest report</figcaption>
+        <div class="chart" id="chart-daily"></div>
+      </figure>
+      <h3>Idle resources in the latest report</h3>
+      <div class="table-wrap" id="table-idle"></div>
+    </section>
+
+    <section class="panel" id="aks" aria-labelledby="aks-h">
+      <h2 id="aks-h">AKS checks</h2>
+      <p class="lede" id="aks-lede"></p>
+      <figure class="chart-card wide">
+        <figcaption>Failing workloads per check</figcaption>
+        <div class="chart" id="chart-aks"></div>
+      </figure>
+      <h3>Failing workloads in the latest check</h3>
+      <div class="table-wrap" id="table-aks"></div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <p>Built by <a href="https://github.com/skmanish519-code/azure-devops-ai-agents">azure-devops-ai-agents</a>.
+      The agents are read-only: everything here is a suggestion for a person to review.
+      Cost figures are estimates from list prices and recent run-rates.</p>
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script src="data/reports.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

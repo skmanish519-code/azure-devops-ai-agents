@@ -9,6 +9,9 @@ from devops_agents.azure_cost.backends import CostBackend
 from devops_agents.core.agent import Agent
 from devops_agents.core.tools import Tool, no_args_schema, object_schema
 
+# Rough saving from a 1-year reservation or savings plan on steady compute.
+RESERVATION_SAVING_RATE = 0.3
+
 SYSTEM_PROMPT = """
 You are a FinOps engineer for an Azure platform team. Each week you write a
 short cost report for the team lead, who wants to know: are we spending
@@ -103,6 +106,53 @@ class AzureCostAgent(Agent):
             ),
         ]
 
+    # --- structured output ---------------------------------------------
+    def structured(self) -> dict[str, Any]:
+        records = self.records
+        if not records:
+            return {
+                "summary": {"currency": None, "total": 0.0, "note": "no cost data in the period"},
+                "details": {},
+            }
+        s = analysis.summary(records)
+        t = analysis.trend(records)
+        idle = analysis.idle_resources(records, self.inventory)
+        reserve = analysis.reservation_candidates(records, self.inventory)
+        tags = analysis.tagging(records, self.inventory, self.required_tags)
+        idle_total = round(sum(i["monthly_saving_estimate"] for i in idle), 2)
+        reserve_total = round(
+            sum(r["monthly_run_rate"] for r in reserve) * RESERVATION_SAVING_RATE, 2
+        )
+        return {
+            "summary": {
+                "currency": s["currency"],
+                "period_start": str(min(r.date for r in records)),
+                "period_end": str(max(r.date for r in records)),
+                "total": s["total"],
+                "daily_average": s["daily_average"],
+                "monthly_run_rate": s["monthly_run_rate"],
+                "this_week": t["this_week_total"],
+                "last_week": t["last_week_total"],
+                "week_change_pct": t["change_pct"],
+                "idle_resources": len(idle),
+                "idle_savings_monthly": idle_total,
+                "reservation_candidates": len(reserve),
+                "reservation_savings_monthly": reserve_total,
+                "untagged_resources": tags["resources_missing_tags"],
+                "untagged_share_pct": tags["share_of_spend_pct"],
+            },
+            "details": {
+                "daily": analysis.daily(records),
+                "by_service": s["by_service"],
+                "by_resource_group": s["by_resource_group"],
+                "trend_by_service": t["by_service"],
+                "top_resources": analysis.top_resources(records, 10),
+                "idle_resources": idle,
+                "reservation_candidates": reserve,
+                "tagging": tags,
+            },
+        }
+
     # --- demo ----------------------------------------------------------
     def demo_step(self, task: str, results: dict[str, list[Any]]) -> list[tuple[str, dict]]:
         if results:
@@ -124,7 +174,7 @@ class AzureCostAgent(Agent):
         tags = results["check_tagging"][0]
         cur = "$" if s.get("currency", "USD") == "USD" else s.get("currency", "") + " "
         idle_total = sum(i["monthly_saving_estimate"] for i in idle)
-        reserve_total = sum(r["monthly_run_rate"] for r in reserve) * 0.3
+        reserve_total = sum(r["monthly_run_rate"] for r in reserve) * RESERVATION_SAVING_RATE
         pct = t["change_pct"]
         direction = "up" if (pct or 0) >= 0 else "down"
         lines = [
@@ -162,9 +212,10 @@ class AzureCostAgent(Agent):
                 f"{cur}{i['monthly_saving_estimate']:,.2f} | {i['risk']} |"
             )
         for r in reserve:
+            saving = r["monthly_run_rate"] * RESERVATION_SAVING_RATE
             lines.append(
                 f"| 1-year reservation or savings plan | `{r['resource']}` "
-                f"({r['days_running']} days steady) | ~{cur}{r['monthly_run_rate'] * 0.3:,.2f} "
+                f"({r['days_running']} days steady) | ~{cur}{saving:,.2f} "
                 "| commitment |"
             )
         lines += [

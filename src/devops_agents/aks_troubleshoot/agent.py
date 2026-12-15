@@ -182,6 +182,56 @@ class AksTroubleshootAgent(Agent):
             "log_tail": redact_text("\n".join(logs.splitlines()[-8:])),
         }
 
+    # --- structured output ---------------------------------------------
+    def structured(self) -> dict[str, Any]:
+        """Health of the namespace and a rule-based diagnosis per failing workload.
+
+        Diagnoses one pod per unhealthy workload, like the agent does, so the
+        data does not depend on which pods the model chose to look at.
+        """
+        pods = self.list_pods(self.namespace)
+        nodes = self.list_nodes()
+        unhealthy = [p for p in pods if not dx.is_healthy(p)]
+        workloads: list[dict[str, Any]] = []
+        for p in unhealthy:
+            if any(w["workload"] == p["workload"] for w in workloads):
+                continue
+            d = self.diagnose_pod(self.namespace, p["name"])
+            workloads.append(
+                {
+                    "workload": p["workload"],
+                    "pod": p["name"],
+                    "status": p["status"],
+                    "restarts": p["restarts"],
+                    "unhealthy_pods": sum(1 for u in unhealthy if u["workload"] == p["workload"]),
+                    "findings": [
+                        {k: f[k] for k in ("issue", "evidence", "likely_cause", "suggested_fix")}
+                        for f in d["findings"]
+                    ],
+                }
+            )
+        return {
+            "summary": {
+                "namespace": self.namespace,
+                "pods": len(pods),
+                "healthy_pods": len(pods) - len(unhealthy),
+                "unhealthy_pods": len(unhealthy),
+                "failing_workloads": len(workloads),
+                "findings": sum(len(w["findings"]) for w in workloads),
+                "nodes": len(nodes),
+                "nodes_not_ready": sum(1 for n in nodes if not n["ready"]),
+                "nodes_under_pressure": sum(1 for n in nodes if n["pressure"]),
+            },
+            "details": {
+                "workloads": workloads,
+                "pods": pods,
+                "nodes": [
+                    {k: n[k] for k in ("name", "pool", "vm_size", "ready", "pressure")}
+                    for n in nodes
+                ],
+            },
+        }
+
     # --- demo ----------------------------------------------------------
     def demo_step(self, task: str, results: dict[str, list[Any]]) -> list[tuple[str, dict]]:
         ns = self.namespace

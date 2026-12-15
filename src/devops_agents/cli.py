@@ -9,6 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from devops_agents import __version__
+from devops_agents.core import report as report_json
 from devops_agents.core.agent import Agent, AgentError, run_agent
 from devops_agents.core.llm import EFFORT_LEVELS, Settings, make_client
 from devops_agents.core.mock import DemoClient
@@ -29,6 +30,18 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--effort", choices=EFFORT_LEVELS, help="reasoning effort")
     p.add_argument("--max-turns", type=int, default=15)
     p.add_argument("--output", "-o", type=Path, help="also write the report to this file")
+    p.add_argument(
+        "--format",
+        choices=["markdown", "json"],
+        default="markdown",
+        help="what to print and write with --output (default: markdown)",
+    )
+    p.add_argument(
+        "--json-output",
+        type=Path,
+        help="also write the structured JSON result to this file (for the dashboard)",
+    )
+    p.add_argument("--label", help="free-text tag stored in the JSON, for example dev or prod")
     p.add_argument("--quiet", "-q", action="store_true", help="do not print tool calls")
 
 
@@ -65,6 +78,26 @@ def build_parser() -> argparse.ArgumentParser:
     cost.add_argument("--days", type=int, default=28)
     cost.add_argument("--required-tags", default="environment,owner,cost_center")
     _common(cost)
+
+    dash = sub.add_parser(
+        "dashboard",
+        help="build the static results dashboard from JSON reports",
+        description="Collect JSON reports (from --json-output) into a static site you can "
+        "open locally or publish with GitHub Pages.",
+    )
+    dash.add_argument(
+        "reports",
+        nargs="*",
+        type=Path,
+        help="JSON report files, or folders to search for them",
+    )
+    dash.add_argument("--out", type=Path, default=Path("dashboard-site"), help="output folder")
+    dash.add_argument(
+        "--demo",
+        action="store_true",
+        help="add a generated demo history built from the bundled samples",
+    )
+    dash.add_argument("--title", default="Azure DevOps AI agents", help="page heading")
     return parser
 
 
@@ -133,8 +166,30 @@ def _gate(args: argparse.Namespace, agent: Agent) -> int:
     return 0
 
 
+def _dashboard(args: argparse.Namespace) -> int:
+    from devops_agents.dashboard import build_site, find_reports
+
+    try:
+        reports = find_reports(args.reports)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.demo:
+        from devops_agents.dashboard.demo import demo_history
+
+        reports = demo_history() + reports
+    if not reports:
+        print("error: no reports found; pass JSON files or folders, or use --demo", file=sys.stderr)
+        return 1
+    index = build_site(reports, args.out, title=args.title, demo=args.demo)
+    print(f"Dashboard with {len(reports)} report(s) written to {index}", file=sys.stderr)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "dashboard":
+        return _dashboard(args)
     agent, task = make_agent(args)
     settings = Settings.from_env(
         model=args.model, effort=args.effort or None, max_turns=args.max_turns
@@ -169,18 +224,27 @@ def main(argv: list[str] | None = None) -> int:
 
     own_input = any(getattr(args, a, None) for a in ("plan", "fixtures", "export"))
     if not args.demo:
-        origin = f"Written by {result.model}"
+        mode, origin = "model", f"Written by {result.model}"
     elif own_input:
-        origin = "Rule-based review without a model (no API key)"
+        mode, origin = "rules", "Rule-based review without a model (no API key)"
     else:
-        origin = "Demo mode: scripted model with real checks on sample data"
+        mode, origin = "demo", "Demo mode: scripted model with real checks on sample data"
     report = (
         f"{result.text}\n\n<sub>{origin} · {len(result.tool_calls)} read-only tool calls · "
         f"azure-devops-ai-agents {__version__} · suggestions only, nothing was changed</sub>\n"
     )
-    print(report)
+    structured = None
+    if args.format == "json" or args.json_output:
+        structured = report_json.dumps(
+            report_json.build_report(agent, result, mode, markdown=report, label=args.label)
+        )
+    printed = structured if args.format == "json" else report
+    print(printed)
     if args.output:
-        args.output.write_text(report, encoding="utf-8")
+        args.output.write_text(printed, encoding="utf-8")
+    if args.json_output:
+        args.json_output.parent.mkdir(parents=True, exist_ok=True)
+        args.json_output.write_text(structured, encoding="utf-8")
     log(
         f"[{agent.name}] {result.turns} turns, {len(result.tool_calls)} tool calls"
         + (

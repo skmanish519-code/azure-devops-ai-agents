@@ -64,6 +64,14 @@ class Agent:
     def system(self) -> str:
         return self.system_prompt.strip() + "\n" + SAFETY_RULES
 
+    def structured(self) -> dict[str, Any]:
+        """Findings as plain data: {"summary": {...}, "details": {...}}.
+
+        Built from the deterministic tools only (not the model's text), so it
+        is stable enough to chart. Used by --format json and --json-output.
+        """
+        raise NotImplementedError
+
     # --- Demo mode -----------------------------------------------------
     # The scripted demo model calls demo_step() each turn to decide which
     # tools to call, then offline_report() to write the answer from the

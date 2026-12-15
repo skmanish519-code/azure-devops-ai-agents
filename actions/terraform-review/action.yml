@@ -48,6 +48,12 @@ inputs:
     description: Use the scripted demo model instead of Claude (no key, no cost).
     required: false
     default: "false"
+  json-output:
+    description: >-
+      Also write the structured JSON result to this path, for the results dashboard
+      (`devops-agents dashboard`). Leave empty to skip.
+    required: false
+    default: ""
   python-version:
     description: Python version to run the agent with.
     required: false
@@ -60,6 +66,9 @@ outputs:
   exit-code:
     description: 0 when the gate passed, 2 when --fail-on tripped.
     value: ${{ steps.review.outputs.exit-code }}
+  json:
+    description: Path to the JSON result, when json-output is set.
+    value: ${{ steps.review.outputs.json }}
 
 runs:
   using: composite
@@ -86,11 +95,15 @@ runs:
         EFFORT: ${{ inputs.effort }}
         DEMO: ${{ inputs.demo }}
         TITLE: ${{ inputs.title }}
+        JSON_OUTPUT: ${{ inputs.json-output }}
       run: |
         set +e
         report="$RUNNER_TEMP/terraform-review-$RANDOM.md"
         args=(terraform-review --plan "$PLAN_JSON" --required-tags "$REQUIRED_TAGS"
               --fail-on "$FAIL_ON" --model "$MODEL" --effort "$EFFORT" --quiet --output "$report")
+        if [ -n "$JSON_OUTPUT" ]; then
+          args+=(--json-output "$JSON_OUTPUT" --label "$TITLE")
+        fi
         if [ "$DEMO" = "true" ]; then
           args+=(--demo)
         elif [ -z "$ANTHROPIC_API_KEY" ]; then
@@ -110,6 +123,9 @@ runs:
         } >> "$GITHUB_STEP_SUMMARY"
         echo "report=$report" >> "$GITHUB_OUTPUT"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ -n "$JSON_OUTPUT" ]; then
+          echo "json=$JSON_OUTPUT" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Comment on pull request
       if: inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
