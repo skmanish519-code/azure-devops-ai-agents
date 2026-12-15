@@ -32,3 +32,11 @@ def test_aks_question_focus(capsys):
 def test_missing_inputs():
     with pytest.raises(SystemExit):
         main(["terraform-review"])
+
+
+def test_demo_on_own_plan_says_rule_based(capsys, samples):
+    plan = samples / "terraform" / "plan.json"
+    assert main(["terraform-review", "--demo", "-q", "--plan", str(plan)]) == 0
+    out = capsys.readouterr().out
+    assert "Rule-based review without a model" in out
+    assert "sample data" not in out

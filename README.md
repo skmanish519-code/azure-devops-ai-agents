@@ -193,8 +193,9 @@ permissions:
 
 The action writes the review to the job summary and keeps **one** comment per `title` on the
 pull request up to date, so a dev/prod matrix gets two comments that refresh on each push.
-Set `demo: "true"` to try it without a key. This repo's own CI runs the action that way on
-every push.
+Without a key, set `demo: "true"` (or `demo: ${{ secrets.ANTHROPIC_API_KEY == '' }}`) and the
+action still runs every rule-based check on your plan, with a scripted summary instead of
+Claude. This repo's own CI runs the action that way on every push.
 
 Full examples in [`examples/workflows`](examples/workflows):
 [Terraform PR review on an AKS landing zone](examples/workflows/terraform-pr-review.yml) ·

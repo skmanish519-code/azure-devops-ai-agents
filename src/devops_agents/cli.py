@@ -167,11 +167,13 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         raise
 
-    origin = (
-        "Demo mode: scripted model with real checks on sample data"
-        if args.demo
-        else f"Written by {result.model}"
-    )
+    own_input = any(getattr(args, a, None) for a in ("plan", "fixtures", "export"))
+    if not args.demo:
+        origin = f"Written by {result.model}"
+    elif own_input:
+        origin = "Rule-based review without a model (no API key)"
+    else:
+        origin = "Demo mode: scripted model with real checks on sample data"
     report = (
         f"{result.text}\n\n<sub>{origin} · {len(result.tool_calls)} read-only tool calls · "
         f"azure-devops-ai-agents {__version__} · suggestions only, nothing was changed</sub>\n"
