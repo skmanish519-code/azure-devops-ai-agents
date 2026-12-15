@@ -183,7 +183,7 @@ permissions:
 
 # inside your plan job, after `terraform plan -out=tfplan`
 - run: terraform show -json tfplan > plan.json
-- uses: skmanish519-code/azure-devops-ai-agents/actions/terraform-review@v1
+- uses: skmanish519-code/azure-devops-ai-agents/actions/terraform-review@V1
   with:
     plan-json: plan.json
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -42,8 +42,8 @@ jobs:
       # NEW 1: export the plan as JSON (the review reads this, never the state).
       - run: terraform show -json tfplan > plan.json
 
-      # NEW 2: review it. Pin to a commit SHA instead of @v1 if your policy requires it.
-      - uses: skmanish519-code/azure-devops-ai-agents/actions/terraform-review@v1
+      # NEW 2: review it. Pin to a commit SHA instead of @V1 if your policy requires it.
+      - uses: skmanish519-code/azure-devops-ai-agents/actions/terraform-review@V1
         with:
           plan-json: terraform/environments/${{ matrix.environment }}/plan.json
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
