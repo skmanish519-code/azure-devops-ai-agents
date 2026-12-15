@@ -1,0 +1,449 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "payments-api-7d9f8c6b5-x2k4p",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "payments-api"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "payments-api-7d9f8c6b5",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "payments-api",
+      "image": "crpaymentsprod.azurecr.io/payments-api:2.8.0",
+      "resources": {
+       "requests": {
+        "cpu": "250m",
+        "memory": "128Mi"
+       },
+       "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ],
+      "livenessProbe": {
+       "httpGet": {
+        "path": "/healthz",
+        "port": 8080
+       },
+       "periodSeconds": 10
+      },
+      "readinessProbe": {
+       "httpGet": {
+        "path": "/ready",
+        "port": 8080
+       },
+       "periodSeconds": 5
+      }
+     }
+    ],
+    "nodeName": "aks-system-12345678-vmss000001"
+   },
+   "status": {
+    "phase": "Running",
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "False"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "payments-api",
+      "ready": false,
+      "restartCount": 14,
+      "image": "crpaymentsprod.azurecr.io/payments-api:2.8.0",
+      "state": {
+       "waiting": {
+        "reason": "CrashLoopBackOff",
+        "message": "back-off 5m0s restarting failed container=payments-api"
+       }
+      },
+      "lastState": {
+       "terminated": {
+        "reason": "OOMKilled",
+        "exitCode": 137,
+        "startedAt": "2026-12-15T08:51:02Z",
+        "finishedAt": "2026-12-15T08:52:40Z"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "payments-api-7d9f8c6b5-q8m3z",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "payments-api"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "payments-api-7d9f8c6b5",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "payments-api",
+      "image": "crpaymentsprod.azurecr.io/payments-api:2.8.0",
+      "resources": {
+       "requests": {
+        "cpu": "250m",
+        "memory": "128Mi"
+       },
+       "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ],
+      "livenessProbe": {
+       "httpGet": {
+        "path": "/healthz",
+        "port": 8080
+       },
+       "periodSeconds": 10
+      },
+      "readinessProbe": {
+       "httpGet": {
+        "path": "/ready",
+        "port": 8080
+       },
+       "periodSeconds": 5
+      }
+     }
+    ],
+    "nodeName": "aks-system-12345678-vmss000002"
+   },
+   "status": {
+    "phase": "Running",
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "False"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "payments-api",
+      "ready": false,
+      "restartCount": 13,
+      "image": "crpaymentsprod.azurecr.io/payments-api:2.8.0",
+      "state": {
+       "waiting": {
+        "reason": "CrashLoopBackOff",
+        "message": "back-off 5m0s restarting failed container=payments-api"
+       }
+      },
+      "lastState": {
+       "terminated": {
+        "reason": "OOMKilled",
+        "exitCode": 137,
+        "startedAt": "2026-12-15T08:51:02Z",
+        "finishedAt": "2026-12-15T08:52:40Z"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "ledger-worker-5c6d7f8b9-hk2lp",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "ledger-worker"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "ledger-worker-5c6d7f8b9",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "ledger-worker",
+      "image": "crpaymentsprod.azurecr.io/ledger-worker:2.4.1",
+      "resources": {
+       "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+       },
+       "limits": {
+        "cpu": "500m",
+        "memory": "512Mi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ]
+     }
+    ],
+    "nodeName": null
+   },
+   "status": {
+    "phase": "Pending",
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "False"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "ledger-worker",
+      "ready": false,
+      "restartCount": 0,
+      "image": "crpaymentsprod.azurecr.io/ledger-worker:2.4.1",
+      "state": {
+       "waiting": {
+        "reason": "ImagePullBackOff",
+        "message": "Back-off pulling image \"crpaymentsprod.azurecr.io/ledger-worker:2.4.1\""
+       }
+      },
+      "lastState": {}
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "report-generator-6b7c8d9e0-p4n7w",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "report-generator"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "report-generator-6b7c8d9e0",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "report-generator",
+      "image": "crpaymentsprod.azurecr.io/report-generator:1.3.0",
+      "resources": {
+       "requests": {
+        "cpu": "6",
+        "memory": "8Gi"
+       },
+       "limits": {
+        "cpu": "6",
+        "memory": "8Gi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ]
+     }
+    ],
+    "nodeName": null
+   },
+   "status": {
+    "phase": "Pending",
+    "conditions": [
+     {
+      "type": "PodScheduled",
+      "status": "False",
+      "reason": "Unschedulable",
+      "message": "0/3 nodes are available: 3 Insufficient cpu. preemption: 0/3 nodes are available: 3 No preemption victims found for incoming pod."
+     }
+    ],
+    "containerStatuses": []
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "fraud-scorer-8f9a0b1c2-z7t5r",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "fraud-scorer"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "fraud-scorer-8f9a0b1c2",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "fraud-scorer",
+      "image": "crpaymentsprod.azurecr.io/fraud-scorer:5.1.2",
+      "resources": {
+       "requests": {
+        "cpu": "200m",
+        "memory": "256Mi"
+       },
+       "limits": {
+        "cpu": "500m",
+        "memory": "512Mi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ],
+      "readinessProbe": {
+       "httpGet": {
+        "path": "/ready",
+        "port": 8080
+       },
+       "periodSeconds": 5
+      }
+     }
+    ],
+    "nodeName": "aks-system-12345678-vmss000001"
+   },
+   "status": {
+    "phase": "Running",
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "False"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "fraud-scorer",
+      "ready": false,
+      "restartCount": 0,
+      "image": "crpaymentsprod.azurecr.io/fraud-scorer:5.1.2",
+      "state": {
+       "running": {
+        "startedAt": "2026-12-15T07:02:19Z"
+       }
+      },
+      "lastState": {}
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "web-frontend-59c8d7b6f4-lm9qs",
+    "namespace": "payments",
+    "creationTimestamp": "2026-12-15T06:40:11Z",
+    "labels": {
+     "app": "web-frontend"
+    },
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "web-frontend-59c8d7b6f4",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "containers": [
+     {
+      "name": "web-frontend",
+      "image": "crpaymentsprod.azurecr.io/web-frontend:3.0.4",
+      "resources": {
+       "requests": {
+        "cpu": "100m",
+        "memory": "128Mi"
+       },
+       "limits": {
+        "cpu": "500m",
+        "memory": "256Mi"
+       }
+      },
+      "ports": [
+       {
+        "containerPort": 8080,
+        "protocol": "TCP"
+       }
+      ]
+     }
+    ],
+    "nodeName": "aks-system-12345678-vmss000001"
+   },
+   "status": {
+    "phase": "Running",
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "True"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "web-frontend",
+      "ready": true,
+      "restartCount": 0,
+      "image": "crpaymentsprod.azurecr.io/web-frontend:3.0.4",
+      "state": {
+       "running": {
+        "startedAt": "2026-12-14T21:10:00Z"
+       }
+      },
+      "lastState": {}
+     }
+    ]
+   }
+  }
+ ]
+}

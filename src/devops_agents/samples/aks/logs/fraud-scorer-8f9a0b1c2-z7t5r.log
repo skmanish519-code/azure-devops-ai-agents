@@ -1,0 +1,4 @@
+2026-12-15T07:02:20Z info  fraud-scorer 5.1.2 starting
+2026-12-15T07:02:21Z info  Model loaded (gradient-boosted, 312 features)
+2026-12-15T07:02:21Z info  Now listening on: http://0.0.0.0:8081
+2026-12-15T07:02:21Z info  Health endpoints: /healthz, /ready

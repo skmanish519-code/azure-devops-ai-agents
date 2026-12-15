@@ -1,0 +1,51 @@
+# Example: add an AI review to a Terraform plan job that already uses Azure OIDC.
+# It is the plan job of a typical AKS landing-zone repo (dev and prod in a matrix),
+# with two additions marked NEW. Nothing here runs apply.
+#
+# Needs: repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+# (federated credential for pull_request) and a secret ANTHROPIC_API_KEY.
+name: terraform
+
+on:
+  pull_request:
+    paths: ["terraform/**"]
+
+permissions:
+  contents: read
+  id-token: write        # Azure OIDC
+  pull-requests: write   # NEW: lets the review post one comment per environment
+
+jobs:
+  plan:
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, prod]
+    defaults:
+      run:
+        working-directory: terraform/environments/${{ matrix.environment }}
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+      # NEW 1: export the plan as JSON (the review reads this, never the state).
+      - run: terraform show -json tfplan > plan.json
+
+      # NEW 2: review it. Pin to a commit SHA instead of @v1 if your policy requires it.
+      - uses: skmanish519-code/azure-devops-ai-agents/actions/terraform-review@v1
+        with:
+          plan-json: terraform/environments/${{ matrix.environment }}/plan.json
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          title: Terraform review (${{ matrix.environment }})
+          fail-on: ${{ matrix.environment == 'prod' && 'high' || 'none' }}

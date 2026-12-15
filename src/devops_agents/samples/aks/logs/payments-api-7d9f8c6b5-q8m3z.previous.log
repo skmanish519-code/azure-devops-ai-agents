@@ -1,0 +1,6 @@
+2026-12-15T08:51:03Z info  Starting payments-api 2.8.0 (.NET 8.0.11)
+2026-12-15T08:51:03Z info  Config loaded: ConnectionStrings__Ledger=Server=tcp:sql-payments-prod.database.windows.net;Database=sqldb-ledger;User ID=app;Password=FAKE-demo-password-not-real;Encrypt=True
+2026-12-15T08:51:04Z info  FxRateCache: warming cache from ledger (feature flag FX_PRELOAD_ALL=true)
+2026-12-15T08:51:40Z info  FxRateCache: loaded 400000 rates, working set 188 MiB
+2026-12-15T08:52:15Z info  FxRateCache: loaded 800000 rates, working set 241 MiB
+2026-12-15T08:52:38Z warn  GC: heap hard limit approaching (working set 252 MiB of 256 MiB container limit)

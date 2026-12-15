@@ -1,0 +1,241 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "metadata": {
+    "name": "payments-api",
+    "namespace": "payments",
+    "annotations": {
+     "deployment.kubernetes.io/revision": "31"
+    }
+   },
+   "spec": {
+    "replicas": 2,
+    "strategy": {
+     "type": "RollingUpdate",
+     "rollingUpdate": {
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+     }
+    },
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "payments-api",
+        "image": "crpaymentsprod.azurecr.io/payments-api:2.8.0"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "replicas": 2,
+    "availableReplicas": 0,
+    "unavailableReplicas": 2,
+    "conditions": [
+     {
+      "type": "Available",
+      "status": "False",
+      "reason": "MinimumReplicasUnavailable"
+     },
+     {
+      "type": "Progressing",
+      "status": "False",
+      "reason": "ProgressDeadlineExceeded",
+      "message": "ReplicaSet \"payments-api-7d9f8c6b5\" has timed out progressing."
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "name": "ledger-worker",
+    "namespace": "payments",
+    "annotations": {
+     "deployment.kubernetes.io/revision": "12"
+    }
+   },
+   "spec": {
+    "replicas": 1,
+    "strategy": {
+     "type": "RollingUpdate",
+     "rollingUpdate": {
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+     }
+    },
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "ledger-worker",
+        "image": "crpaymentsprod.azurecr.io/ledger-worker:2.4.1"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "replicas": 1,
+    "availableReplicas": 0,
+    "unavailableReplicas": 1,
+    "conditions": [
+     {
+      "type": "Available",
+      "status": "False",
+      "reason": "MinimumReplicasUnavailable"
+     },
+     {
+      "type": "Progressing",
+      "status": "False",
+      "reason": "ProgressDeadlineExceeded",
+      "message": "ReplicaSet \"ledger-worker-5c6d7f8b9\" has timed out progressing."
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "name": "report-generator",
+    "namespace": "payments",
+    "annotations": {
+     "deployment.kubernetes.io/revision": "4"
+    }
+   },
+   "spec": {
+    "replicas": 1,
+    "strategy": {
+     "type": "RollingUpdate",
+     "rollingUpdate": {
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+     }
+    },
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "report-generator",
+        "image": "crpaymentsprod.azurecr.io/report-generator:1.3.0"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "replicas": 1,
+    "availableReplicas": 0,
+    "unavailableReplicas": 1,
+    "conditions": [
+     {
+      "type": "Available",
+      "status": "False",
+      "reason": "MinimumReplicasUnavailable"
+     },
+     {
+      "type": "Progressing",
+      "status": "True",
+      "reason": "NewReplicaSetAvailable",
+      "message": ""
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "name": "fraud-scorer",
+    "namespace": "payments",
+    "annotations": {
+     "deployment.kubernetes.io/revision": "7"
+    }
+   },
+   "spec": {
+    "replicas": 1,
+    "strategy": {
+     "type": "RollingUpdate",
+     "rollingUpdate": {
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+     }
+    },
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "fraud-scorer",
+        "image": "crpaymentsprod.azurecr.io/fraud-scorer:5.1.2"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "replicas": 1,
+    "availableReplicas": 0,
+    "unavailableReplicas": 1,
+    "conditions": [
+     {
+      "type": "Available",
+      "status": "False",
+      "reason": "MinimumReplicasUnavailable"
+     },
+     {
+      "type": "Progressing",
+      "status": "True",
+      "reason": "NewReplicaSetAvailable",
+      "message": ""
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "name": "web-frontend",
+    "namespace": "payments",
+    "annotations": {
+     "deployment.kubernetes.io/revision": "22"
+    }
+   },
+   "spec": {
+    "replicas": 1,
+    "strategy": {
+     "type": "RollingUpdate",
+     "rollingUpdate": {
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+     }
+    },
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "web-frontend",
+        "image": "crpaymentsprod.azurecr.io/web-frontend:3.0.4"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "replicas": 1,
+    "availableReplicas": 1,
+    "unavailableReplicas": 0,
+    "conditions": [
+     {
+      "type": "Available",
+      "status": "True",
+      "reason": "MinimumReplicasAvailable"
+     },
+     {
+      "type": "Progressing",
+      "status": "True",
+      "reason": "NewReplicaSetAvailable",
+      "message": ""
+     }
+    ]
+   }
+  }
+ ]
+}

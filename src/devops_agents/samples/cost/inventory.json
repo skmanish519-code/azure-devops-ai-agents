@@ -1,0 +1,247 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/mc_rg-payments-prod_aks-payments-prod_centralindia/providers/Microsoft.Compute/virtualMachineScaleSets/aks-system-12345678-vmss",
+  "name": "aks-system-12345678-vmss",
+  "type": "microsoft.compute/virtualmachinescalesets",
+  "resourceGroup": "mc_rg-payments-prod_aks-payments-prod_centralindia",
+  "location": "centralindia",
+  "sku": {
+   "name": "Standard_D4s_v5",
+   "capacity": 3
+  },
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {}
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-devops-tools/providers/Microsoft.Compute/virtualMachines/vm-build-agent-01",
+  "name": "vm-build-agent-01",
+  "type": "microsoft.compute/virtualmachines",
+  "resourceGroup": "rg-devops-tools",
+  "location": "centralindia",
+  "sku": null,
+  "tags": {
+   "environment": "shared",
+   "owner": "devops"
+  },
+  "properties": {
+   "hardwareProfile": {
+    "vmSize": "Standard_D8s_v5"
+   },
+   "extended": {
+    "instanceView": {
+     "powerState": {
+      "code": "PowerState/running"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-shared-dev/providers/Microsoft.Compute/virtualMachines/vm-jumpbox-dev",
+  "name": "vm-jumpbox-dev",
+  "type": "microsoft.compute/virtualmachines",
+  "resourceGroup": "rg-shared-dev",
+  "location": "centralindia",
+  "sku": null,
+  "tags": {
+   "environment": "dev"
+  },
+  "properties": {
+   "hardwareProfile": {
+    "vmSize": "Standard_D4s_v5"
+   },
+   "extended": {
+    "instanceView": {
+     "powerState": {
+      "code": "PowerState/stopped"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub-network/providers/Microsoft.Network/azureFirewalls/afw-hub-prod",
+  "name": "afw-hub-prod",
+  "type": "microsoft.network/azurefirewalls",
+  "resourceGroup": "rg-hub-network",
+  "location": "centralindia",
+  "sku": {
+   "name": "AZFW_VNet",
+   "tier": "Standard"
+  },
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {}
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-payments-prod/providers/Microsoft.Sql/servers/sql-payments-prod/databases/sqldb-ledger",
+  "name": "sqldb-ledger",
+  "type": "microsoft.sql/servers/databases",
+  "resourceGroup": "rg-payments-prod",
+  "location": "centralindia",
+  "sku": {
+   "name": "GP_Gen5",
+   "capacity": 2
+  },
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {}
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-monitoring/providers/Microsoft.OperationalInsights/workspaces/log-platform-prod",
+  "name": "log-platform-prod",
+  "type": "microsoft.operationalinsights/workspaces",
+  "resourceGroup": "rg-monitoring",
+  "location": "centralindia",
+  "sku": null,
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {
+   "retentionInDays": 90
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-legacy/providers/Microsoft.Compute/disks/disk-sqlvm-data-01",
+  "name": "disk-sqlvm-data-01",
+  "type": "microsoft.compute/disks",
+  "resourceGroup": "rg-legacy",
+  "location": "centralindia",
+  "sku": {
+   "name": "Premium_LRS",
+   "tier": "P30"
+  },
+  "tags": {},
+  "properties": {
+   "diskState": "Unattached",
+   "diskSizeGB": 1024,
+   "timeCreated": "2025-09-02T10:11:00Z"
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-shared-dev/providers/Microsoft.Compute/disks/disk-tmp-migration",
+  "name": "disk-tmp-migration",
+  "type": "microsoft.compute/disks",
+  "resourceGroup": "rg-shared-dev",
+  "location": "centralindia",
+  "sku": {
+   "name": "Premium_LRS",
+   "tier": "P10"
+  },
+  "tags": {
+   "environment": "dev"
+  },
+  "properties": {
+   "diskState": "Unattached",
+   "diskSizeGB": 128,
+   "timeCreated": "2026-10-20T08:00:00Z"
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-legacy/providers/Microsoft.Compute/snapshots/snap-sqlvm-data-2026-06",
+  "name": "snap-sqlvm-data-2026-06",
+  "type": "microsoft.compute/snapshots",
+  "resourceGroup": "rg-legacy",
+  "location": "centralindia",
+  "sku": {
+   "name": "Standard_LRS"
+  },
+  "tags": {},
+  "properties": {
+   "diskSizeGB": 512,
+   "timeCreated": "2026-06-11T02:00:00Z"
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-legacy/providers/Microsoft.Network/publicIPAddresses/pip-legacy-lb",
+  "name": "pip-legacy-lb",
+  "type": "microsoft.network/publicipaddresses",
+  "resourceGroup": "rg-legacy",
+  "location": "centralindia",
+  "sku": {
+   "name": "Standard"
+  },
+  "tags": {},
+  "properties": {
+   "ipAddress": "203.0.113.24"
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-shared-dev/providers/Microsoft.Network/publicIPAddresses/pip-test-gateway",
+  "name": "pip-test-gateway",
+  "type": "microsoft.network/publicipaddresses",
+  "resourceGroup": "rg-shared-dev",
+  "location": "centralindia",
+  "sku": {
+   "name": "Standard"
+  },
+  "tags": {
+   "environment": "dev"
+  },
+  "properties": {
+   "ipAddress": "203.0.113.77"
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-apps-dev/providers/Microsoft.Web/serverFarms/asp-reporting-dev",
+  "name": "asp-reporting-dev",
+  "type": "microsoft.web/serverfarms",
+  "resourceGroup": "rg-apps-dev",
+  "location": "centralindia",
+  "sku": {
+   "name": "P1v3",
+   "tier": "PremiumV3"
+  },
+  "tags": {
+   "environment": "dev",
+   "owner": "reporting"
+  },
+  "properties": {
+   "numberOfSites": 0
+  }
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-payments-prod/providers/Microsoft.Storage/storageAccounts/stpayreportsprod",
+  "name": "stpayreportsprod",
+  "type": "microsoft.storage/storageaccounts",
+  "resourceGroup": "rg-payments-prod",
+  "location": "centralindia",
+  "sku": {
+   "name": "Standard_ZRS"
+  },
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {}
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-payments-prod/providers/Microsoft.ContainerRegistry/registries/crpaymentsprod",
+  "name": "crpaymentsprod",
+  "type": "microsoft.containerregistry/registries",
+  "resourceGroup": "rg-payments-prod",
+  "location": "centralindia",
+  "sku": {
+   "name": "Premium"
+  },
+  "tags": {
+   "environment": "prod",
+   "owner": "platform-team",
+   "cost_center": "cc-1042"
+  },
+  "properties": {}
+ }
+]

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "azure-devops-ai-agents"
+version = "1.0.0"
+description = "Read-only AI agents for Azure platform teams: Terraform PR review, AKS troubleshooting and Azure cost insights, built on the Claude API."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Sai Manish Kodumuru" }]
+keywords = ["azure", "devops", "terraform", "aks", "kubernetes", "finops", "ai-agents", "claude"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Systems Administration",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = ["anthropic>=2.21,<3"]
+
+[project.optional-dependencies]
+azure = ["azure-identity>=1.17"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.8"]
+
+[project.scripts]
+devops-agents = "devops_agents.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/skmanish519-code/azure-devops-ai-agents"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devops_agents"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S603"]  # subprocess without shell is intended; arguments are validated
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

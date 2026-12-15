@@ -1,0 +1,50 @@
+# Example: ask the AKS troubleshooting agent a question from the Actions tab.
+# The agent only runs `kubectl get` and `kubectl logs` (allowlisted, no exec, no shell).
+#
+# Give the OIDC identity read-only access only:
+#   - "Azure Kubernetes Service Cluster User Role" on the cluster (to fetch kubeconfig)
+#   - "Azure Kubernetes Service RBAC Reader" scoped to the namespaces it may read
+# Needs: variables AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# AKS_RESOURCE_GROUP, AKS_CLUSTER_NAME and a secret ANTHROPIC_API_KEY.
+name: aks-troubleshoot
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: What do you want to know?
+        default: Why are pods in this namespace not healthy?
+      namespace:
+        description: Namespace to inspect
+        default: default
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  troubleshoot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@053f7285eb20bf5469ef084617b0b24d3cec53fc # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Get read-only kubeconfig
+        run: |
+          az aks install-cli --only-show-errors
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP }}" -n "${{ vars.AKS_CLUSTER_NAME }}"
+          kubelogin convert-kubeconfig -l azurecli
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install "azure-devops-ai-agents @ git+https://github.com/skmanish519-code/azure-devops-ai-agents@v1"
+      - name: Ask the agent
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          QUESTION: ${{ inputs.question }}
+          NAMESPACE: ${{ inputs.namespace }}
+        run: |
+          devops-agents aks-troubleshoot "$QUESTION" --namespace "$NAMESPACE" -o report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"

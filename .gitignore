@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+# Terraform plans can hold secrets: never commit real ones
+*.tfplan
+tfplan
+plan.json
+!src/devops_agents/samples/terraform/plan.json
