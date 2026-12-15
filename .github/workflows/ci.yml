@@ -47,11 +47,11 @@ jobs:
           cache: pip
       - run: python -m pip install .
       - name: Terraform review
-        run: devops-agents terraform-review --demo -q -o terraform-review.md
+        run: devops-agents terraform-review --demo -q -o terraform-review.md --json-output json/terraform-review.json
       - name: AKS troubleshooting
-        run: devops-agents aks-troubleshoot --demo -q -o aks-troubleshoot.md
+        run: devops-agents aks-troubleshoot --demo -q -o aks-troubleshoot.md --json-output json/aks-troubleshoot.json
       - name: Cost report
-        run: devops-agents cost-report --demo -q -o cost-report.md
+        run: devops-agents cost-report --demo -q -o cost-report.md --json-output json/cost-report.json
       - name: Publish to job summary
         run: |
           for f in terraform-review aks-troubleshoot cost-report; do
@@ -60,7 +60,33 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: demo-reports
-          path: "*.md"
+          path: |
+            *.md
+            json/*.json
+
+  dashboard:
+    name: Results dashboard (demo data, real browser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install . playwright
+      - name: Build the demo dashboard
+        run: devops-agents dashboard --demo --out site
+      - name: Open it in Chrome, fail on script errors, take screenshots
+        run: python scripts/screenshot_dashboard.py site screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard
+          path: |
+            site
+            screenshots
+          include-hidden-files: true
 
   action:
     name: Reusable action (demo mode)

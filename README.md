@@ -14,6 +14,10 @@ Three read-only AI agents for Azure platform teams, built on the Claude API with
 
 Every agent **suggests and never changes anything**. Each one ships with sample data and a
 demo mode, so you can try all three in a minute with no Azure subscription and no API key.
+Every run can also write a JSON result, and a [results dashboard](#results-dashboard) charts
+them over time: **[live demo dashboard](https://skmanish519-code.github.io/azure-devops-ai-agents/)**.
+
+[![Results dashboard with demo data](docs/images/dashboard.png)](https://skmanish519-code.github.io/azure-devops-ai-agents/)
 
 ## Try it (no key, no cloud)
 
@@ -77,6 +81,81 @@ asp-reporting-dev    App Service plan with no apps   $120.90/month
 ```
 </details>
 
+## Results dashboard
+
+Each agent can write a structured JSON result next to its Markdown report. The numbers in it
+come from the deterministic checks and calculations, never from the model's wording, so the
+same input always gives the same JSON and a chart never shows something a model made up.
+
+```bash
+# Markdown stays the default; add a JSON file alongside it ...
+devops-agents terraform-review --plan plan.json --json-output results/review.json --label prod
+devops-agents cost-report --export cost.csv --inventory inventory.json --json-output results/cost.json
+devops-agents aks-troubleshoot -n payments --json-output results/aks.json
+
+# ... or print JSON instead of Markdown
+devops-agents cost-report --demo --format json
+
+# Build the static dashboard from any number of results (folders are searched for *.json)
+devops-agents dashboard results/ --out site
+```
+
+The dashboard is a plain static page (HTML, CSS and a small script, no libraries, no network
+calls), so it opens straight from disk or publishes to GitHub Pages. It shows:
+
+- **Terraform:** findings per pull request by severity, the checks that fire most, and the
+  latest verdicts with their cost change.
+- **Cost:** weekly spend, daily spend by service, and the idle-resource savings found each week.
+- **AKS:** failing workloads per check, with the likely cause and fix for the latest one.
+
+`devops-agents dashboard --demo` adds a generated history: twelve pull requests, nine weekly
+cost reports and six AKS checks, built from the bundled samples and run through the real agents
+in demo mode. That is what the [live demo](https://skmanish519-code.github.io/azure-devops-ai-agents/)
+shows, rebuilt by [`pages.yml`](.github/workflows/pages.yml) on every push to `main`.
+
+**In a pipeline:** the Terraform action takes `json-output: results/review.json`; upload the
+files as artifacts, or commit them to a results branch, and run `devops-agents dashboard` over
+them on a schedule.
+
+**Prometheus and Grafana:** the build also writes `data/metrics.prom` with the latest numbers
+(findings by severity, weekly spend, run-rate, idle and reservation savings, failing AKS
+workloads). Push it to a Pushgateway from CI and import
+[`grafana/devops-agents-dashboard.json`](grafana/devops-agents-dashboard.json):
+
+```bash
+curl --data-binary @site/data/metrics.prom http://pushgateway:9091/metrics/job/devops-agents
+```
+
+<details>
+<summary>JSON result shape</summary>
+
+```json
+{
+  "schema": "azure-devops-ai-agents/report/v1",
+  "agent": "terraform-review",
+  "label": "prod",
+  "generated_at": "2026-12-14T09:00:00Z",
+  "run": { "mode": "model", "model": "claude-opus-5-5", "turns": 4, "tool_calls": 7 },
+  "context": { "repository": "org/infra", "pull_request": 42, "commit": "…", "run_url": "…" },
+  "summary": {
+    "verdict": "block",
+    "findings": 14,
+    "findings_by_severity": { "high": 4, "medium": 7, "low": 3 },
+    "changes": { "create": 8, "update": 2, "replace": 1, "delete": 1 },
+    "cost_delta_monthly_usd": 1579.15
+  },
+  "details": { "findings": ["…"], "findings_by_rule": {}, "cost": {} },
+  "report_markdown": "### Terraform plan review …"
+}
+```
+
+`mode` is `model` (Claude wrote the report), `rules` (demo model on your own input) or `demo`
+(sample data). `context` is filled in automatically inside GitHub Actions. The cost result
+adds daily spend by service, idle resources, reservation candidates and tagging gaps; the AKS
+result adds each failing workload with its diagnosis, plus pod and node health.
+
+</details>
+
 ## Why I built this
 
 Most "AI for DevOps" demos either chat about infrastructure or hand a model write access to
@@ -114,6 +193,9 @@ flowchart LR
     L <--> M(("Claude API"))
     L --> S
     T & A & R --> O["Markdown report<br/>CLI, job summary, PR comment"]
+    T & A & R --> J["JSON result"]
+    J --> D["Static dashboard<br/>GitHub Pages"]
+    J --> G["metrics.prom<br/>Prometheus / Grafana"]
 ```
 
 Each agent is a small class: a system prompt, a handful of typed tools (strict JSON schemas)
@@ -124,14 +206,16 @@ the report. The model is `claude-opus-5-5` with adaptive thinking by default; ch
 
 ```text
 src/devops_agents/
-├── core/              agent loop, tool schema helpers, redaction, demo client
+├── core/              agent loop, tool schema helpers, redaction, demo client, JSON results
 ├── terraform_review/  plan parser, security checks, cost estimate, agent
 ├── aks_troubleshoot/  kubectl backend (allowlist), diagnosis rules, agent
 ├── azure_cost/        CSV / REST backends, cost analysis, agent
+├── dashboard/         static results page, demo history, Prometheus metrics
 ├── samples/           fictional plan, cluster state and cost export used by --demo
 └── cli.py             devops-agents command
 actions/terraform-review/   reusable GitHub Action
 examples/workflows/         how to wire each agent into a pipeline
+grafana/                    Grafana dashboard for the Prometheus metrics
 ```
 
 ## Safety by design
@@ -211,8 +295,10 @@ pytest --cov=devops_agents
 ```
 
 Tests cover the plan parser and every rule, the kubectl allowlist, the diagnosis rules, the
-cost analysis, redaction, the agent loop (with a fake client) and the CLI. They never call
-Claude or Azure. CI runs them on Python 3.11 to 3.13, then runs all three demos and the action.
+cost analysis, redaction, the agent loop (with a fake client), the CLI, the JSON results and
+the dashboard build. They never call Claude or Azure. CI runs them on Python 3.11 to 3.13, then
+runs all three demos and the action, and opens the demo dashboard in Chrome to check it renders
+without script errors.
 
 ## Limits
 

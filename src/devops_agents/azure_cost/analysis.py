@@ -90,6 +90,21 @@ def trend(records: list[CostRecord]) -> dict[str, Any]:
     }
 
 
+def daily(records: list[CostRecord]) -> list[dict[str, Any]]:
+    """Spend per day, with the split by service, oldest first."""
+    days: dict[dt.date, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for r in records:
+        days[r.date][r.service] += r.cost
+    return [
+        {
+            "date": str(day),
+            "total": round(sum(services.values()), 2),
+            "by_service": {k: round(v, 2) for k, v in sorted(services.items())},
+        }
+        for day, services in sorted(days.items())
+    ]
+
+
 def top_resources(records: list[CostRecord], limit: int) -> list[dict[str, Any]]:
     totals: dict[str, float] = defaultdict(float)
     names: dict[str, str] = {}

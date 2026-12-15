@@ -13,6 +13,17 @@ from devops_agents.terraform_review.plan import Plan
 
 COMMENT_MARKER = "<!-- devops-agents:terraform-review -->"
 
+
+def verdict(findings: list[dict[str, Any]]) -> str:
+    """block, needs_changes or looks_safe, from the deterministic findings."""
+    severities = {f["severity"] for f in findings}
+    if "HIGH" in severities:
+        return "block"
+    if "MEDIUM" in severities:
+        return "needs_changes"
+    return "looks_safe"
+
+
 SYSTEM_PROMPT = """
 You are a senior Azure platform engineer reviewing a Terraform plan on a pull
 request. Your reader is the engineer who opened the PR and the reviewer who
@@ -119,6 +130,36 @@ class TerraformReviewAgent(Agent):
             "after": c.safe_after,
         }
 
+    # --- structured output ---------------------------------------------
+    def structured(self) -> dict[str, Any]:
+        findings = [f.as_dict() for f in run_checks(self.plan, self.required_tags)]
+        costs = cost.estimate(self.plan)
+        plan = self.plan.summary()
+        by_severity = {
+            level: sum(1 for f in findings if f["severity"] == level.upper())
+            for level in ("high", "medium", "low")
+        }
+        by_rule: dict[str, int] = {}
+        for f in findings:
+            by_rule[f["rule"]] = by_rule.get(f["rule"], 0) + 1
+        return {
+            "summary": {
+                "verdict": verdict(findings),
+                "findings": len(findings),
+                "findings_by_severity": by_severity,
+                "changes": {k: v for k, v in plan["counts"].items() if k != "no-op"},
+                "cost_delta_monthly_usd": costs["total_delta_monthly_usd"],
+            },
+            "details": {
+                "terraform_version": plan["terraform_version"],
+                "required_tags": list(self.required_tags),
+                "changed_resource_types": plan["changed_resource_types"],
+                "findings": findings,
+                "findings_by_rule": dict(sorted(by_rule.items())),
+                "cost": costs,
+            },
+        }
+
     # --- demo ----------------------------------------------------------
     def demo_step(self, task: str, results: dict[str, list[Any]]) -> list[tuple[str, dict]]:
         if not results:
@@ -139,15 +180,13 @@ class TerraformReviewAgent(Agent):
         counts = summary["counts"]
         high = [f for f in findings if f["severity"] == "HIGH"]
         medium = [f for f in findings if f["severity"] == "MEDIUM"]
+        headline = {
+            "block": f"🛑 **Block**: {len(high)} high-severity issue(s) must be fixed first.",
+            "needs_changes": f"⚠️ **Needs changes**: {len(medium)} medium-severity issue(s).",
+            "looks_safe": "✅ **Looks safe**: no high or medium issues found.",
+        }[verdict(findings)]
 
-        if high:
-            verdict = f"🛑 **Block**: {len(high)} high-severity issue(s) must be fixed first."
-        elif medium:
-            verdict = f"⚠️ **Needs changes**: {len(medium)} medium-severity issue(s)."
-        else:
-            verdict = "✅ **Looks safe**: no high or medium issues found."
-
-        lines = [f"### {self.title}", "", verdict, "", "**What changes**", ""]
+        lines = [f"### {self.title}", "", headline, "", "**What changes**", ""]
         lines.append(
             f"{counts['create']} to create, {counts['update']} to update, "
             f"{counts['replace']} to replace and {counts['delete']} to delete "
